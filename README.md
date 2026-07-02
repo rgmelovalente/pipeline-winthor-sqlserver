@@ -35,7 +35,7 @@ O projeto segue a **Arquitetura Medalhão** (Bronze → Gold), padrão de mercad
 │  ┌──────────────┐    ┌─────────────┐    ┌───────────────┐  │
 │  │    ORACLE    │    │   BRONZE    │    │     GOLD      │  │
 │  │   Winthor    │───▶│  CSV diário │───▶│  SQL Server   │  │
-│  │  (via views) │    │  com data   │    │  DW_Empresa   │  │
+│  │  (via views) │    │  com data   │    │   DW_MPLUB    │  │
 │  └──────────────┘    └─────────────┘    └───────┬───────┘  │
 │                                                  │          │
 │                                    ┌─────────────┘          │
@@ -79,7 +79,7 @@ O projeto segue a **Arquitetura Medalhão** (Bronze → Gold), padrão de mercad
 | Componente | Tecnologia | Motivo da escolha |
 |---|---|---|
 | Linguagem | Python 3.12+ | Padrão de mercado em Engenharia de Dados |
-| Oracle driver | `oracledb` (thin mode) | Conexão sem Oracle Instant Client — instalação simples |
+| Oracle driver | `oracledb` (**thick mode** ✅) | Servidor é Oracle 11g (11.2.0.4.0) — thin mode exige 12.1+. Resolvido com Oracle Instant Client (`init_oracle_client`) |
 | SQL Server driver | `pyodbc` + `sqlalchemy` | Combinação padrão Python → SQL Server |
 | Manipulação de dados | `pandas` | Leitura de queries e carga no banco |
 | Credenciais | `python-dotenv` | Variáveis de ambiente — senhas nunca no código |
@@ -120,7 +120,7 @@ C:\DataPipeLine\
 ### Pré-requisitos
 
 - Python 3.12+ instalado no servidor Windows
-- SQL Server com banco `DW_Empresa` criado
+- SQL Server com banco `DW_MPLUB_COMERCIAL` criado
 - Acesso de leitura ao Oracle do Winthor
 - ODBC Driver 17 for SQL Server instalado
 
@@ -148,7 +148,7 @@ ORACLE_PASSWORD=sua_senha
 ORACLE_DSN=192.168.x.x:1521/service_name
 
 SQLSERVER_HOST=nome-do-servidor
-SQLSERVER_DATABASE=DW_Empresa
+SQLSERVER_DATABASE=DW_MPLUB_COMERCIAL
 SQLSERVER_USER=pipeline_user
 SQLSERVER_PASSWORD=sua_senha
 ```
@@ -202,7 +202,7 @@ Na próxima execução, a tabela aparece automaticamente no SQL Server.
 
 1. Excel → **Dados** → **Obter Dados** → **Do Banco de Dados SQL Server**
 2. Servidor: `<nome-do-servidor-sql>`
-3. Banco: `DW_Empresa`
+3. Banco: `DW_MPLUB_COMERCIAL`
 4. Autenticação: usuário `excel_user` (somente leitura)
 5. Selecione a tabela → **Carregar**
 6. Para atualizar: **Dados** → **Atualizar Tudo**
@@ -226,7 +226,9 @@ Na próxima execução, a tabela aparece automaticamente no SQL Server.
 - [x] Ambiente Python configurado
 - [x] Estrutura de pastas e credenciais
 - [ ] Views Oracle criadas e validadas
-- [ ] Testes de conexão Oracle e SQL Server
+- [x] Teste de conexão SQL Server (`teste_sqlserver.py`)
+- [x] Teste de conexão Oracle (`teste_oracle.py`) — thick mode, Oracle 11g 11.2.0.4.0
+- [x] Banco `DW_MPLUB_COMERCIAL` criado no SQL Server
 - [ ] Scripts `oracle_to_bronze.py` e `bronze_to_gold.py`
 - [ ] Orquestrador com logging
 - [ ] SQL Server Agent configurado
@@ -234,7 +236,7 @@ Na próxima execução, a tabela aparece automaticamente no SQL Server.
 - [ ] Pipeline em produção por 5 dias consecutivos
 - [ ] Carga incremental para faturamento (volumes maiores)
 - [ ] Migração para Azure SQL
-- [ ] Agentes de IA consumindo `DW_Empresa`
+- [ ] Agentes de IA consumindo `DW_MPLUB_COMERCIAL`
 
 ---
 
